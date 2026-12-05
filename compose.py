@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Compose the 5 December 2026 'World in One Day' front page (v5).
+"""Compose the 5 December 2026 'World in One Day' front page (v6).
 
-Layout: black masthead, a fixed 282px Fort Hood hero photo with the
-solid headline band overlaid on its foot, standfirst and red stat
-strip below it, then a Top Stories rail of three wide photo panels,
-then a measured 3-column grid (328px panels) carrying the remaining
-18 of 22 sourced stories in red-labelled sections. Grid photo panels
-are photo-top with the headline on a solid band over the photo foot;
-briefs run as text panels with a red rule at the same width. Type is
-set for 300px legibility (18pt headlines, 12.5pt summaries, 11pt
-sources); every story height is measured from wrapped text before
-anything is drawn; column breaks minimise the tallest column.
-Output: entry.png 1024x1024, palette-quantized <= 1 MiB.
+Layout: black masthead, a 248px Fort Hood hero photo with the solid
+headline band overlaid on its foot, standfirst with its source line
+beside it and a red stat strip below, then a Top Stories rail of
+three wide photo panels, then a measured 3-column grid (329px
+panels) carrying the remaining 23 of 27 sourced stories in
+red-labelled sections. Photo panels are photo-top with the headline
+on a solid band over the photo foot (60px of photo visible above
+the band); every story carries a short label of at most ten words
+with its key figure, set for legibility at ~300px. Every story
+height is measured from wrapped text before anything is drawn;
+column breaks are chosen to minimise the tallest column. Output:
+entry.png 1024x1024, palette-quantized <= 1 MiB.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -22,14 +23,13 @@ OUT = os.path.join(HERE, "entry.png")
 
 W = H = 1024
 MARGIN = 10
-GUTTER = 10
+GUTTER = 8
 NCOLS = 3
 COLW = (W - 2 * MARGIN - (NCOLS - 1) * GUTTER) // NCOLS
 RAILW = (W - 2 * MARGIN - 2 * GUTTER) // 3
-RAIL_H = 106          # rail row height: photo fills what text leaves
-PHOTO_H = 90          # grid photo-top panel photo height (incl. band)
-PHOTO_BAND_H = 24     # headline band overlaid on the photo foot
-TEXT_INSET = 7        # text-panel inset beside its red rule
+RAIL_H = 104          # rail row height (photo block + label + source)
+PHOTO_H = 80          # photo-top panel photo height (incl. band)
+PHOTO_BAND_H = 20     # headline band overlaid on the photo foot
 
 PAPER = (250, 247, 240)
 INK = (20, 20, 20)
@@ -54,27 +54,26 @@ F_MASTSUB = font(COND_B, 13)
 F_STAND = font(COND, 14)
 F_HEROSRC = font(COND, 10.5)
 F_STAT = font(COND_B, 12.5)
-F_SECT = font(COND_B, 14)
-F_HEAD = font(COND_B, 18)
-F_RHEAD = font(COND_B, 18)
-F_SUM = font(COND, 12.5)
-F_SRC = font(COND, 11)
+F_SECT = font(COND_B, 11.5)
+F_HEAD = font(COND_B, 15)
+F_RHEAD = font(COND_B, 15)
+F_SUM = font(COND, 11.5)
+F_SRC = font(COND, 10)
 F_NUM = font(COND_B, 10.5)
 F_FOOT = font(COND_B, 10.5)
 
-HLH = 19.5    # headline line height
-SLH = 13.5    # summary line height
-SRCLH = 11.5  # source line height
-RHLH = 19.5   # rail headline line height
-RSLH = 13.5   # rail summary line height
-PAD = 4       # space under each story
-BAR_H = 16
-BAR_GAP = 2
+HLH = 15.4    # headline line height
+SLH = 11.6    # label line height
+SRCLH = 9.6   # source line height
+RSLH = 11.6   # rail label line height
+PAD = 0.5     # space under each story
+BAR_H = 12
+BAR_GAP = 1
 
 MAST_H = 41
-HERO_IMG_H = 282      # fixed hero photo height (v1 proportions)
+HERO_IMG_H = 248      # hero photo height (v6 geometry: 13 photo panels)
 BAND_H = 44           # hero headline band (overlaid on photo foot)
-STAND_H = 22          # standfirst + source
+STAND_H = 23          # standfirst row (source set beside it)
 STAT_H = 16           # hero stat strip
 NUM_H = 14            # Saturday-in-numbers strip (single line)
 FOOT_H = 13           # footer
@@ -111,84 +110,99 @@ def wrap(d, text, fnt, maxw):
 
 
 # ------------------------------------------------------------------ data
-# (headline, summary, source line, scene or None, focal_y)
+# (headline, short label <=10 words, source line, scene or None, focal_y)
 RAIL = [
     ("KYIV UNDER BALLISTIC FIRE AGAIN",
-     "Overnight missiles: 2+ dead, 10 hurt; children feared trapped.",
+     "2+ dead, 10 hurt; children feared trapped",
      "Klitschko · Kyiv Independent · 4–5 Dec", "kyiv", 0.45),
     ("BITCOIN BELOW $50,000",
-     "Fear & Greed 4 (record low); ~$970M liquidated.",
+     "Fear & Greed 4, record low; ~$970M liquidated",
      "CoinGlass · CoinMarketCap · 4 Dec", "bitcoin", 0.4),
     ("HOSTAGES AT REKO DIQ MINE",
-     "3–4 held, no casualties; BLF claims 20+ — unconfirmed.",
-     "Reuters · 5 Dec", "reko-diq", 0.5),
+     "3–4 held, no casualties; BLF claims 20+ — unconfirmed",
+     "Reuters · 5 Dec", "reko-diq", 0.45),
 ]
 
 SECTIONS = [
     ("EUROPE", [
         ("SAROV BLAST KILLS 5",
-         "VNIIEF blast killed 5; non-nuclear, no radiation threat.",
-         "BBC · AP · Rosatom · 4 Dec", "sarov", 0.34),
+         "VNIIEF blast: 5 dead; non-nuclear, no radiation",
+         "BBC · AP · Rosatom · 4 Dec", "sarov", 0.42),
         ("ITALY TRAINS STOPPED",
-         "24h strike: rail, Rome metro A/C stopped; ~70,000 hit.",
-         "MIT · ENAC · AirHelp · 4 Dec", "italy", 0.22),
+         "24h strike: rail, Rome metro stopped; ~70,000 hit",
+         "MIT · ENAC · AirHelp · 4 Dec", "italy", 0.4),
+        ("MIAMI TALKS; DMITRIEV DUE SAT",
+         "Witkoff/Kushner met Umerov Fri; 38 lawmakers opposed",
+         "Reuters · 4–5 Dec", None, 0.5),
     ]),
     ("ASIA-PACIFIC", [
         ("DUTERTE TAKES STAND",
-         "Testified, denying undisclosed wealth (₱817.87M Art. II).",
-         "PNA · Philstar · 4 Dec", None, 0.5),
+         "Denies undisclosed wealth: ₱817.87M, Article II",
+         "PNA · Philstar · 4 Dec", "duterte", 0.3),
         ("INDIA HIKES TO 6%",
-         "Repo +50bp to 6.00% (5–1 vote); markets priced 25bp.",
+         "Repo +50bp to 6.00%, 5–1 vote; 25bp expected",
          "RBI via CNBC-TV18 · 4 Dec", None, 0.5),
-        ("YOON SENTENCE: 23 YEARS",
-         "Drone case cut from 30 years; treason conviction upheld.",
-         "Seoul High Court reports · 4 Dec", "yoon", 0.42),
+        ("YOON SENTENCE CUT TO 23 YEARS",
+         "Drone case: 30 years cut to 23; treason upheld",
+         "Seoul High Court reports · 4 Dec", "yoon", 0.5),
+        ("ODISHA: 15 DEAD, BOOTLEG LIQUOR",
+         "15 dead, suspected bootleg liquor; reported Saturday",
+         "Indian press reports · 5 Dec", "odisha", 0.22),
     ]),
     ("MIDDLE EAST", [
         ("F-16 DOWN; PILOT SAFE",
-         "Drone-boat rescue Fri. Pentagon suspects Iranian missile.",
-         "WSJ · CNN · 4–5 Dec", None, 0.5),
+         "Drone-boat rescue Fri; Pentagon suspects Iranian missile",
+         "WSJ · CNN · 4–5 Dec", "f16", 0.5),
         ("GAZA TENTS DISASTER",
-         "71 schools, 534 tents hit; 500 for Rafah in 60 days.",
-         "WAFA · Reuters · 4 Dec", "gaza", 0.45),
+         "71 schools, 534 tents hit; 500 Rafah tents, 60 days",
+         "WAFA · Reuters · 4 Dec", "gaza", 0.4),
         ("3 TANKERS MINED, IRAN SAYS",
-         "IRGC (unconfirmed): 3 mined Fri. Glasgow hit 2 Dec, crew safe (UKMTO). Brent $92.94.",
+         "IRGC unconfirmed; Glasgow hit 2 Dec; Brent $92.94",
          "IRGC claim attributed · UKMTO · Reuters · 4 Dec", None, 0.5),
+        ("BEIRUT: 'FRIDAY OF POPULAR ANGER'",
+         "Hezbollah rally; grenade injured soldiers Saturday",
+         "Al Jazeera · Lebanese Army · 4–5 Dec", None, 0.5),
         ("NETANYAHU ACCEPTS OCT 7 INQUIRY",
-         "First acceptance of a state inquiry into Oct 7.",
+         "First acceptance of state inquiry into Oct 7",
          "Israeli press reports · 4 Dec", None, 0.5),
     ]),
     ("AFRICA", [
         ("SUDAN RSF ARMS CLAIM",
-         "UAE accused: RSF arms via Berbera; 19.5M in crisis hunger.",
+         "UAE accused via Berbera; 19.5M in crisis hunger",
          "Middle East Eye · UN · 4 Dec", None, 0.5),
         ("GAMBIA MARBLE VOTE",
-         "Barrow 3rd-term bid: 1,146,474 voters, 1,773 stations.",
-         "AP · Reuters · 5 Dec", "gambia", 0.4),
+         "Barrow 3rd-term bid: 1,146,474 voters, 1,773 stations",
+         "AP · Reuters · 5 Dec", "gambia", 0.45),
         ("CONGO EBOLA: 12,254 CASES",
-         "6,025 deaths; first ChAdOx1 BDBV doses in Bunia.",
+         "6,025 deaths; first ChAdOx1 BDBV doses, Bunia",
          "Congo health ministry · Oxford · 3–4 Dec", None, 0.5),
+        ("NIGERIA: 52+ KILLED IN BORGU",
+         "52+ killed, ~200 homes burned; AFP 52+, Reuters 40+",
+         "AFP · Reuters · 2–4 Dec", None, 0.5),
     ]),
     ("AMERICAS", [
+        ("BOLTON: 6 MONTHS + $2.25M",
+         "Classified-info retention; prosecutors sought 5 years",
+         "Reuters · AP · 4 Dec", None, 0.5),
         ("GONZÁLEZ COMES HOME",
-         "Home after 2 years in Spain; Coromoto pilgrimage today.",
+         "Home after 2 years in Spain; pilgrimage today",
          "BBC · Venezuelan press · 3–5 Dec", None, 0.5),
         ("US JOBS -6,000; JOBLESS 4.0%",
-         "-6,000 vs +90k expected; 4.0%; 178,000 left; -78,000 rev.; +3.0% wages.",
+         "-6,000 vs +90k expected; 178,000 left; -78,000 revised; +3.0%",
          "BLS via Reuters/AP · 4 Dec", None, 0.5),
         ("LEAFLETS RAIN ON HAVANA",
-         "Free elections demanded. Díaz-Canel: 'counterrevolutionary provocation'.",
+         "Free elections demanded; Díaz-Canel: 'counterrevolutionary provocation'",
          "AP · 4 Dec", None, 0.5),
     ]),
     ("OCEANIA & SPORT", [
         ("CHESS: SINDAROV 5–3",
-         "Game 9 drawn today; Sindarov leads Gukesh 5–3 in Geneva.",
-         "The Hindu · FIDE · 5 Dec", "chess", 0.42),
+         "Game 9 drawn today; Sindarov leads Gukesh 5–3",
+         "The Hindu · FIDE · 5 Dec", "chess", 0.5),
         ("BOUGAINVILLE BID REJECTED 81–25",
-         "2019 vote (97.7% pro-independence) rejected 81–25.",
+         "2019 vote 97.7% pro-independence; rejected 81–25",
          "Reuters · ABC Australia · 2–4 Dec", None, 0.5),
         ("F1: ABU DHABI QUALIFYING",
-         "Champion Antonelli (427 pts, 10 wins) qualifies today.",
+         "Champion Antonelli: 427 pts, 10 wins; qualifies today",
          "F1 standings · 5 Dec", None, 0.5),
     ]),
 ]
@@ -219,14 +233,14 @@ def text_block_h(d, story, textw, with_head=True):
 
 def story_h(d, story):
     if story[3]:
-        return PHOTO_H + 2 + text_block_h(d, story, COLW, with_head=False) + PAD
-    return text_block_h(d, story, COLW - TEXT_INSET) + PAD
+        return PHOTO_H + 1 + text_block_h(d, story, COLW, with_head=False) + PAD
+    return text_block_h(d, story, COLW) + PAD
 
 
 def rail_text_h(d, story):
-    head, summ, src, _sc, _fy = story
-    return (len(wrap(d, head, F_RHEAD, RAILW)) * RHLH
-            + len(wrap(d, summ, F_SUM, RAILW)) * RSLH
+    # rail headline rides on the photo band; only label + source sit below
+    _head, summ, src, _sc, _fy = story
+    return (len(wrap(d, summ, F_SUM, RAILW)) * RSLH
             + len(wrap(d, src, F_SRC, RAILW)) * SRCLH)
 
 
@@ -276,23 +290,26 @@ def plan_columns(d):
 
 # ------------------------------------------------------------------ draw
 def draw_rail(img, d, y):
-    """Top Stories rail: three wide photo panels; each photo fills the
-    height its text leaves inside the fixed rail row."""
+    """Top Stories rail: three wide photo panels, each with its
+    headline on a solid band over the photo foot and its short label
+    and source below, inside the fixed rail row."""
     d.rectangle([MARGIN, y, W - MARGIN, y + BAR_H], fill=DARKRED)
-    d.text((MARGIN + 6, y + 1), "TOP STORIES", font=F_SECT, fill=WHITE)
+    d.text((MARGIN + 6, y), "TOP STORIES", font=F_SECT, fill=WHITE)
     y += BAR_H + BAR_GAP
     for i, story in enumerate(RAIL):
         head, summ, src, sc, fy = story
         x = MARGIN + i * (RAILW + GUTTER)
         th = rail_text_h(d, story)
-        photo_h = int(RAIL_H - th)
-        assert photo_h >= 60, f"rail photo too short: {photo_h} for {head}"
-        img.paste(cover(scene(sc), RAILW, photo_h, fy=fy), (x, int(y)))
+        assert PHOTO_H - PHOTO_BAND_H >= 60, "rail visible photo under 60px"
+        assert PHOTO_H + 1 + th + PAD <= RAIL_H, f"rail overflow: {head}"
+        img.paste(cover(scene(sc), RAILW, PHOTO_H, fy=fy), (x, int(y)))
         d = ImageDraw.Draw(img)
-        ty = y + photo_h + 2
-        for ln in wrap(d, head, F_RHEAD, RAILW):
-            d.text((x, ty), ln, font=F_RHEAD, fill=INK)
-            ty += RHLH
+        by = y + PHOTO_H - PHOTO_BAND_H
+        d.rectangle([x, by, x + RAILW, y + PHOTO_H], fill=INK)
+        assert d.textlength(head, font=F_RHEAD) <= RAILW - 12, \
+            f"rail band headline too wide: {head}"
+        d.text((x + 7, by), head, font=F_RHEAD, fill=WHITE)
+        ty = y + PHOTO_H + 1
         for ln in wrap(d, summ, F_SUM, RAILW):
             d.text((x, ty), ln, font=F_SUM, fill=GREY)
             ty += RSLH
@@ -315,33 +332,25 @@ def draw_story(img, d, story, x, y):
         d.rectangle([x, by, x + COLW, y + PHOTO_H], fill=INK)
         assert d.textlength(head, font=F_HEAD) <= COLW - 12, \
             f"band headline too wide: {head}"
-        d.text((x + 7, by + 2), head, font=F_HEAD, fill=WHITE)
-        ty = y + PHOTO_H + 2
-        for ln in wrap(d, summ, F_SUM, COLW):
-            d.text((x, ty), ln, font=F_SUM, fill=GREY)
-            ty += SLH
-        for ln in wrap(d, src, F_SRC, COLW):
-            d.text((x, ty), ln, font=F_SRC, fill=RED)
-            ty += SRCLH
-        return d, y + story_h(d, story)
-    th = story_h(d, story)
-    d.rectangle([x, y + 1, x + 3, y + th - PAD - 1], fill=RED)
-    tx, ty = x + TEXT_INSET, y
-    tw = COLW - TEXT_INSET
-    for ln in wrap(d, head, F_HEAD, tw):
-        d.text((tx, ty), ln, font=F_HEAD, fill=INK)
+        d.text((x + 7, by), head, font=F_HEAD, fill=WHITE)
+        ty = y + PHOTO_H + 1
+    else:
+        head_lines = wrap(d, head, F_HEAD, COLW)
+        assert len(head_lines) == 1, f"text headline wraps: {head}"
+        ty = y
+        d.text((x, ty), head_lines[0], font=F_HEAD, fill=INK)
         ty += HLH
-    for ln in wrap(d, summ, F_SUM, tw):
-        d.text((tx, ty), ln, font=F_SUM, fill=GREY)
+    for ln in wrap(d, summ, F_SUM, COLW):
+        d.text((x, ty), ln, font=F_SUM, fill=GREY)
         ty += SLH
-    for ln in wrap(d, src, F_SRC, tw):
-        d.text((tx, ty), ln, font=F_SRC, fill=RED)
+    for ln in wrap(d, src, F_SRC, COLW):
+        d.text((x, ty), ln, font=F_SRC, fill=RED)
         ty += SRCLH
-    return d, y + th
+    return d, y + story_h(d, story)
 
 
 def draw_column(img, d, col, x, y, avail_h):
-    # spread this column's slack between its stories (cap 12px each)
+    # spread this column's slack between its stories (cap 7px each)
     own_h, prev = 0, None
     for name, _c, s in col:
         if name != prev:
@@ -350,17 +359,19 @@ def draw_column(img, d, col, x, y, avail_h):
         own_h += story_h(d, s)
     extra = 0
     if col:
-        extra = min(12, max(0, int(avail_h - own_h) // len(col)))
+        extra = min(7, max(0, int(avail_h - own_h) // len(col)))
     prev = None
     for name, cont, s in col:
         if name != prev:
             d.rectangle([x, y, x + COLW, y + BAR_H], fill=DARKRED)
             label = name + (" (CONT.)" if cont else "")
-            d.text((x + 6, y + 1), label, font=F_SECT, fill=WHITE)
+            d.text((x + 6, y), label, font=F_SECT, fill=WHITE)
             y += BAR_H + BAR_GAP
             prev = name
         d, y = draw_story(img, d, s, x, y)
-        d.line([x, y - 2, x + COLW, y - 2], fill=RULE, width=1)
+        # rule sits just under the source baseline (never strikes the
+        # source text); a following photo or section bar covers it
+        d.line([x, y + 1, x + COLW, y + 1], fill=RULE, width=1)
         y += extra
     return d, y
 
@@ -379,7 +390,15 @@ def main():
     n_stories = 1 + len(RAIL) + sum(len(s[1]) for s in SECTIONS)
     n_panels = 1 + len(RAIL) + sum(1 for sec in SECTIONS for s in sec[1] if s[3])
     print(f"stories={n_stories} panels={n_panels} sections={len(SECTIONS) + 1}")
-    assert n_stories == 22 and n_panels == 10, (n_stories, n_panels)
+    assert n_stories == 27 and n_panels == 13, (n_stories, n_panels)
+    for story in RAIL + [s for sec in SECTIONS for s in sec[1]]:
+        assert len(story[1].split()) <= 10, f"label over 10 words: {story[0]}"
+        assert len(wrap(d, story[0], F_HEAD, COLW)) == 1, \
+            f"headline not one line: {story[0]}"
+        assert len(wrap(d, story[1], F_SUM, COLW)) == 1, \
+            f"label wraps: {story[0]}"
+        assert len(wrap(d, story[2], F_SRC, COLW)) == 1, \
+            f"source wraps: {story[0]}"
 
     cols, col_h = plan_columns(d)
     print("column heights:", col_h)
@@ -395,7 +414,7 @@ def main():
     title = "THE WORLD IN ONE DAY"
     tw = d.textlength(title, font=F_MAST)
     d.text(((W - tw) / 2, 0), title, font=F_MAST, fill=WHITE)
-    sub = "SATURDAY 5 DECEMBER 2026 · 22 SOURCED STORIES · ALL 6 CONTINENTS"
+    sub = "SATURDAY 5 DECEMBER 2026 · 27 SOURCED STORIES · ALL 6 CONTINENTS"
     sw = d.textlength(sub, font=F_MASTSUB)
     assert sw <= W - 30, f"masthead subline too wide: {sw}"
     d.text(((W - sw) / 2, 27), sub, font=F_MASTSUB, fill=(228, 228, 228))
@@ -407,8 +426,8 @@ def main():
     d = ImageDraw.Draw(img)
     tag = "LEAD STORY · FORT HOOD, TEXAS"
     tagw = d.textlength(tag, font=F_SECT) + 16
-    d.rectangle([MARGIN + 10, hy + 10, MARGIN + 10 + tagw, hy + 31], fill=RED)
-    d.text((MARGIN + 18, hy + 13), tag, font=F_SECT, fill=WHITE)
+    d.rectangle([MARGIN + 10, hy + 9, MARGIN + 10 + tagw, hy + 28], fill=RED)
+    d.text((MARGIN + 18, hy + 11), tag, font=F_SECT, fill=WHITE)
 
     # ---- headline band (overlaid on the photo's foot)
     by = hy + hero_img_h - BAND_H
@@ -418,12 +437,17 @@ def main():
     hw = d.textlength(HERO_HEADLINE, font=f_hl)
     d.text(((W - hw) / 2, by + (BAND_H - hl_size) / 2 - 4), HERO_HEADLINE, font=f_hl, fill=WHITE)
 
-    # ---- standfirst + source
+    # ---- standfirst + source (source set beside the standfirst,
+    # baseline-aligned, so the stat strip never covers it)
     sy = hy + hero_img_h + 3
     stand_lines = wrap(d, HERO_STAND, F_STAND, W - 2 * MARGIN)
     assert len(stand_lines) == 1, f"standfirst wraps: {stand_lines}"
+    stand_w = d.textlength(stand_lines[0], font=F_STAND)
+    src_w = d.textlength(HERO_SRC, font=F_HEROSRC)
+    assert stand_w + 20 + src_w <= W - 2 * MARGIN, \
+        f"standfirst + source too wide: {stand_w + src_w}"
     d.text((MARGIN, sy), stand_lines[0], font=F_STAND, fill=INK)
-    d.text((MARGIN, sy + 13), HERO_SRC, font=F_HEROSRC, fill=RED)
+    d.text((W - MARGIN - src_w, sy + 3), HERO_SRC, font=F_HEROSRC, fill=RED)
 
     # ---- stat strip
     sty = hy + hero_img_h + STAND_H
