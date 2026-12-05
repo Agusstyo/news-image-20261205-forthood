@@ -10,12 +10,12 @@ Entry for the make.fun competition **news-image-20261205** ("Sum up 5 December's
 
 ## The front page
 
-35 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page:
+33 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page:
 
 - **Lead:** the first US military execution since 1961 — Nidal Hasan faces a firing squad at Fort Hood, Texas, after the Supreme Court denied his emergency stay.
 - **Top stories:** Kyiv under ballistic fire again; Bitcoin below $50,000 with Fear & Greed at a record low of 4; hostages seized at Barrick's Reko Diq copper mine in Balochistan (3–4 held, BLF claims 20+ — unconfirmed).
 - **Europe:** blast at Russia's Sarov nuclear centre kills 5; Italy's general strike stops trains and the Rome metro; Ukraine talks move to Miami; Nobel Peace chair ousted after 125 years.
-- **Asia-Pacific:** Sara Duterte testifies at her impeachment trial; India's RBI surprises with a half-point hike to 6%; Kospi whipsaws; Taiwan's nuclear referendum passes.
+- **Asia-Pacific:** Sara Duterte testifies at her impeachment trial; India's RBI surprises with a half-point hike to 6%; Yoon's drone sentence cut to 23 years; 15 dead from suspected bootleg liquor in Odisha.
 - **Middle East:** a US F-16 goes down near Hormuz and its pilot is rescued by a drone boat; Gaza's tent cities declared disaster areas; Iran claims three more tankers mined in Hormuz (attributed, not independently confirmed; LNG carrier Glasgow hit 2 Dec); Saudi intercepts a missile aimed at Riyadh.
 - **Africa:** UAE accused of arming the RSF via Berbera; the Gambia votes with glass marbles — 1,146,474 voters dropping marbles into candidate drums; Congo Ebola at 12,254 cases with first vaccine doses; 52+ killed in Nigeria's Borgu reprisals.
 - **Americas:** John Bolton sentenced to 6 months plus a $2.25M fine; Edmundo González comes home to Venezuela; US payrolls down 6,000 with unemployment at 4.0%; leaflets rain on Havana demanding free elections; senators see a path past the 12 Dec shutdown deadline.
@@ -25,7 +25,7 @@ Every story carries its source and date on the page. Figures are as reported by 
 
 ## How it is built
 
-- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the story slate, using measured text layout so the three-column grid always fits.
+- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the story slate: a 282px Fort Hood hero, a three-panel Top Stories rail, and a measured four-column grid that always fits.
 - `main.py` is the entry program: standard-library only, it validates `entry.png` against the gate limits (PNG/JPEG, ≤1 MiB, ≤1024×1024) and copies it to `$MAKEFUN_OUTPUT_DIR/entry.png` (default `/output`), verifying the bytes are identical.
 
 Run it with:
