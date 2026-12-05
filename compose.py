@@ -2,8 +2,8 @@
 """Compose the 5 December 2026 'World in One Day' front page.
 
 Layout: black masthead, Fort Hood hero band (photo, solid headline
-band, standfirst, red stat strip), then a measured 4-column grid of
-32 sourced stories in 7 red-labelled sections. Columns fill in
+band, standfirst, red stat strip), then a measured 3-column grid of
+35 sourced stories in 7 red-labelled sections. Columns fill in
 reading order (down column 1, then column 2 ...); every story height
 is measured from wrapped text before anything is drawn, and the hero
 photo height absorbs the remaining slack so the grid always fits.
@@ -20,7 +20,7 @@ OUT = os.path.join(HERE, "entry.png")
 W = H = 1024
 MARGIN = 10
 GUTTER = 8
-NCOLS = 4
+NCOLS = 3
 COLW = (W - 2 * MARGIN - (NCOLS - 1) * GUTTER) // NCOLS
 
 PAPER = (250, 247, 240)
@@ -47,29 +47,29 @@ F_STAND = font(COND, 15)
 F_HEROSRC = font(COND, 11)
 F_STAT = font(COND_B, 13)
 F_SECT = font(COND_B, 13)
-F_HEAD = font(COND_B, 14)
-F_SUM = font(COND, 10.5)
-F_SRC = font(COND, 9.5)
-F_NUM = font(COND_B, 12)
+F_HEAD = font(COND_B, 13.5)
+F_SUM = font(COND, 10.25)
+F_SRC = font(COND, 9.25)
+F_NUM = font(COND_B, 10.25)
 F_FOOT = font(COND_B, 11)
 
-HLH = 15      # headline line height
-SLH = 11.5    # summary line height
-SRCLH = 10.5  # source line height
-THUMB_W = 96
-THUMB_GAP = 6
-THUMB_MIN_H = 60
-THUMB_MAX_H = 104
-PAD = 3       # space under each story
-BAR_H = 16
+HLH = 13.5    # headline line height
+SLH = 10.5    # summary line height
+SRCLH = 9.5   # source line height
+THUMB_W = 124
+THUMB_GAP = 7
+THUMB_MIN_H = 56
+THUMB_MAX_H = 100
+PAD = 2       # space under each story
+BAR_H = 15
 BAR_GAP = 2
 
-MAST_H = 58
-BAND_H = 58           # hero headline band
+MAST_H = 52
+BAND_H = 50           # hero headline band
 STAND_H = 32          # standfirst + source
-STAT_H = 20           # hero stat strip
-NUM_H = 24            # Saturday-in-numbers strip
-FOOT_H = 22           # footer
+STAT_H = 18           # hero stat strip
+NUM_H = 22            # Saturday-in-numbers strip
+FOOT_H = 20           # footer
 GRID_BOT = H - FOOT_H - NUM_H
 
 
@@ -112,9 +112,11 @@ SECTIONS = [
         ("BITCOIN BELOW $50,000; FEAR AT RECORD LOW",
          "First under $50k since Aug 2024; Fear & Greed hit 4, a record low; ~$970M liquidated.",
          "CoinGlass · CoinMarketCap · 4 Dec", "bitcoin", 0.4),
-        ("US SHEDS 6,000 JOBS; UNEMPLOYMENT 4.0%",
-         "Payrolls -6,000 vs +90k expected; 178,000 left work; wages +3.0%, slowest in ~6 years.",
-         "BLS via Reuters/AP · 4 Dec", "jobs", 0.4),
+        ("HOSTAGES AT REKO DIQ MINE",
+         "Militants attacked Barrick's Reko Diq copper camp in Chagai Friday, seizing hostages incl. foreigners. "
+         "Official: 3–4 held, no casualties yet; BLF claims 20+ — unconfirmed. Bugti confirmed Saturday; "
+         "operation under way. Barrick (50% owner) confirmed, review to mid-2027.",
+         "Reuters · 5 Dec", "reko-diq", 0.45),
     ]),
     ("EUROPE", [
         ("BLAST AT RUSSIA'S NUCLEAR CENTRE KILLS 5",
@@ -157,12 +159,18 @@ SECTIONS = [
          "Indian press reports · 5 Dec", None, 0.5),
     ]),
     ("MIDDLE EAST", [
-        ("IRAN CLAIMS 3 MORE TANKERS MINED IN HORMUZ",
-         "IRGC: 3 tankers mined Friday — unconfirmed. LNG carrier Glasgow hit 2 Dec; Brent $92.94.",
-         "IRGC claim · UKMTO · Reuters · 4 Dec", "hormuz", 0.45),
+        ("US F-16 DOWN NEAR HORMUZ; PILOT RESCUED",
+         "F-16 on routine patrol went down Friday; pilot ejected, picked up by a Saronic Corsair drone boat, "
+         "then a USAF rescue team — second drone-boat rescue. Pentagon suspects Iranian missile (WaPo); "
+         "Trump: pilot 'in great shape', cause unknown.",
+         "WSJ · CNN · 4–5 Dec", "f16", 0.5),
         ("GAZA'S TENT CITIES DECLARED DISASTER AREAS",
          "Storms damaged 71 schools, 534 education tents; 500 peacekeepers due in Rafah in 60 days.",
          "WAFA · Reuters · 4 Dec", "gaza", 0.4),
+        ("IRAN CLAIMS 3 MORE TANKERS MINED IN HORMUZ",
+         "IRGC claim: 3 tankers struck naval mines in Hormuz Friday — attributed, not independently confirmed. "
+         "Verified: LNG carrier Glasgow hit by unknown projectile 2 Dec, crew safe (UKMTO). Brent $92.94 (3 Dec close).",
+         "IRGC claim attributed · UKMTO · Reuters · 4 Dec", None, 0.5),
         ("BEIRUT: 'FRIDAY OF POPULAR ANGER'",
          "Hezbollah rally against case referral; grenade attack injured soldiers early Saturday.",
          "Al Jazeera · Lebanese Army · 4–5 Dec", None, 0.5),
@@ -177,15 +185,18 @@ SECTIONS = [
         ("SUDAN: UAE ACCUSED OF ARMING RSF VIA BERBERA",
          "UAE accused of supplying RSF via Berbera port; 19.5M Sudanese face crisis hunger — UN.",
          "Middle East Eye · UN · 4 Dec", "sudan", 0.45),
+        ("GAMBIA VOTES WITH MARBLES",
+         "President Barrow, 61, seeks a third five-year term (1997 constitution: no term limits) "
+         "vs Darboe, 78, Bensouda, 40 + four others. "
+         "1,146,474 voters at 1,773 stations, 08:00–17:00 GMT: each drops a glass marble into a sealed drum, "
+         "striking a bell. No runoff; results ~a day after close.",
+         "AP · Reuters · 5 Dec", "gambia", 0.45),
         ("CONGO EBOLA: 12,254 CASES; FIRST VACCINE DOSES",
          "12,254 cases, 6,025 deaths; first ChAdOx1 BDBV vaccine doses given in Bunia.",
          "Congo health ministry · Oxford · 3–4 Dec", None, 0.5),
         ("NIGERIA: 52+ KILLED IN BORGU REPRISALS",
          "~200 homes burned in Borgu; AFP intelligence report: 52+ dead; Reuters sources: 40+.",
          "AFP · Reuters · 2–4 Dec", None, 0.5),
-        ("SOUTH AFRICA: 122 BODIES IN FUNERAL-PARLOUR PROBE",
-         "122 bodies found in storage facilities and mass graves linked to funeral parlours.",
-         "Estadão Internacional · 4 Dec", None, 0.5),
     ]),
     ("AMERICAS", [
         ("BOLTON GETS 6 MONTHS + $2.25M FINE",
@@ -194,12 +205,23 @@ SECTIONS = [
         ("GONZÁLEZ COMES HOME; PILGRIMAGE SATURDAY",
          "Returned to Caracas after two years' exile in Spain; Coromoto pilgrimage today.",
          "BBC · Venezuelan press · 3–5 Dec", "venezuela", 0.4),
+        ("US SHEDS 6,000 JOBS; UNEMPLOYMENT 4.0%",
+         "Payrolls −6,000 vs +90k expected; unemployment 4.0%, lowest since Jan 2025, as 178,000 left the workforce. "
+         "Sep+Oct revised down 78,000; wages +3.0% y/y, slowest in ~6 years.",
+         "BLS via Reuters/AP · 4 Dec", None, 0.5),
         ("TRUMP WON'T COMMIT TO SIGNING EPSTEIN BILL",
          "Files bill passed House 419–4; Trump: it 'has nothing to do with me'.",
          "Al Jazeera · US Congress · 4 Dec", None, 0.5),
         ("SENATORS SEE PATH TO DODGE 12 DEC SHUTDOWN",
          "Bipartisan deal seen to fund government past 11 Dec; procedural vote next week.",
          "Reuters · 3–4 Dec", None, 0.5),
+        ("LEAFLETS RAIN ON HAVANA",
+         "Plane dropped leaflets Friday demanding free elections, free speech, free press; "
+         "Díaz-Canel: 'counterrevolutionary provocation'. AP: pilot Canadian Steven Edwin Mylrea, 37, "
+         "with dog Mexicallo, landed in Florida Keys. Leaflets titled 'The Declaration of Independence "
+         "of the Cuban People': 'No party owns Cuba. No leader owns Cuba.' "
+         "Cellphone + clothes packages dropped too.",
+         "AP · 4 Dec", None, 0.5),
     ]),
     ("OCEANIA & SPORT", [
         ("CHESS: GAME 9 DRAWN; SINDAROV HOLDS LEAD",
@@ -221,9 +243,10 @@ HERO_SRC = "US Supreme Court docket 26A785 · US Army · AP/Reuters · 4–5 Dec
 HERO_STATS = ["13 KILLED IN 2009", "FIRST MILITARY EXECUTION IN 65 YEARS",
               "FIRST ARMY FIRING SQUAD SINCE 1945", "13:00 CT TODAY · FORT HOOD, TEXAS"]
 NUMBERS = ("SATURDAY IN NUMBERS — 65 years since last US military execution · "
-           "-6,000 US jobs vs +90k expected · Fear & Greed 4, record low · "
-           "5 dead at Sarov · 500 peacekeepers for Rafah · 81–25 Bougainville vote")
-FOOTER = ("All stories dated 4–5 Dec 2026 · Sources: Reuters · AP · AFP · BLS · UKMTO · "
+           "−6,000 US jobs vs +90k expected · Fear & Greed 4, record low · "
+           "3–4 hostages at Reko Diq (BLF claims 20+) · 1,146,474 Gambian voters · "
+           "F-16 pilot rescued by drone boat")
+FOOTER = ("All stories dated 4–5 Dec 2026 · Sources: Reuters · AP · WSJ · CNN · BLS · UKMTO · "
           "CoinGlass · FIDE — Europe · Asia · Africa · N. America · S. America · Oceania")
 
 
@@ -360,7 +383,7 @@ def main():
     n_stories = 1 + sum(len(s[1]) for s in SECTIONS)
     n_panels = 1 + sum(1 for sec in SECTIONS for s in sec[1] if s[3])
     print(f"stories={n_stories} panels={n_panels} sections={len(SECTIONS)}")
-    assert n_stories == 32 and n_panels == 14, (n_stories, n_panels)
+    assert n_stories == 35 and n_panels == 15, (n_stories, n_panels)
 
     cols, col_h = plan_columns(d)
     grid_h = max(col_h)
@@ -374,10 +397,10 @@ def main():
     title = "THE WORLD IN ONE DAY"
     tw = d.textlength(title, font=F_MAST)
     d.text(((W - tw) / 2, 0), title, font=F_MAST, fill=WHITE)
-    sub = "SATURDAY 5 DECEMBER 2026 · 32 SOURCED STORIES · ALL 6 CONTINENTS"
+    sub = "SATURDAY 5 DECEMBER 2026 · 35 SOURCED STORIES · ALL 6 CONTINENTS"
     sw = d.textlength(sub, font=F_MASTSUB)
     assert sw <= W - 30, f"masthead subline too wide: {sw}"
-    d.text(((W - sw) / 2, 37), sub, font=F_MASTSUB, fill=(228, 228, 228))
+    d.text(((W - sw) / 2, 35), sub, font=F_MASTSUB, fill=(228, 228, 228))
     d.rectangle([0, MAST_H, W, MAST_H + 4], fill=RED)
 
     # ---- hero photo

@@ -10,22 +10,22 @@ Entry for the make.fun competition **news-image-20261205** ("Sum up 5 December's
 
 ## The front page
 
-32 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page:
+35 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page:
 
 - **Lead:** the first US military execution since 1961 — Nidal Hasan faces a firing squad at Fort Hood, Texas, after the Supreme Court denied his emergency stay.
-- **Top stories:** Kyiv under ballistic fire again; Bitcoin below $50,000 with Fear & Greed at a record low of 4; US payrolls down 6,000 with unemployment at 4.0%.
+- **Top stories:** Kyiv under ballistic fire again; Bitcoin below $50,000 with Fear & Greed at a record low of 4; hostages seized at Barrick's Reko Diq copper mine in Balochistan (3–4 held, BLF claims 20+ — unconfirmed).
 - **Europe:** blast at Russia's Sarov nuclear centre kills 5; Italy's general strike stops trains and the Rome metro; Ukraine talks move to Miami; Nobel Peace chair ousted after 125 years.
 - **Asia-Pacific:** Sara Duterte testifies at her impeachment trial; India's RBI surprises with a half-point hike to 6%; Kospi whipsaws; Taiwan's nuclear referendum passes.
-- **Middle East:** Iran claims three more tankers mined in Hormuz (unconfirmed; LNG carrier Glasgow hit 2 Dec); Gaza's tent cities declared disaster areas; Saudi intercepts a missile aimed at Riyadh.
-- **Africa:** UAE accused of arming the RSF via Berbera; Congo Ebola at 12,254 cases with first vaccine doses; 52+ killed in Nigeria's Borgu reprisals.
-- **Americas:** John Bolton sentenced to 6 months plus a $2.25M fine; Edmundo González comes home to Venezuela; senators see a path past the 12 Dec shutdown deadline.
+- **Middle East:** a US F-16 goes down near Hormuz and its pilot is rescued by a drone boat; Gaza's tent cities declared disaster areas; Iran claims three more tankers mined in Hormuz (attributed, not independently confirmed; LNG carrier Glasgow hit 2 Dec); Saudi intercepts a missile aimed at Riyadh.
+- **Africa:** UAE accused of arming the RSF via Berbera; the Gambia votes with glass marbles — 1,146,474 voters dropping marbles into candidate drums; Congo Ebola at 12,254 cases with first vaccine doses; 52+ killed in Nigeria's Borgu reprisals.
+- **Americas:** John Bolton sentenced to 6 months plus a $2.25M fine; Edmundo González comes home to Venezuela; US payrolls down 6,000 with unemployment at 4.0%; leaflets rain on Havana demanding free elections; senators see a path past the 12 Dec shutdown deadline.
 - **Oceania & sport:** Bougainville's statehood bid rejected 81–25; chess Game 9 drawn with Sindarov leading Gukesh 5–3 in Geneva; F1 qualifying Saturday in Abu Dhabi.
 
-Every story carries its source and date on the page. Figures are as reported by Reuters, AP, AFP, BLS, UKMTO, CoinGlass, FIDE and the other outlets named beside each story. A "Saturday in numbers" strip along the foot sums the day up: 65 years since the last US military execution, -6,000 US jobs against +90k expected, Fear & Greed at 4, 5 dead at Sarov, 500 peacekeepers for Rafah, and Bougainville's 81–25 vote.
+Every story carries its source and date on the page. Figures are as reported by Reuters, AP, WSJ, CNN, BLS, UKMTO, CoinGlass, FIDE and the other outlets named beside each story, with attributed claims kept attributed (the BLF hostage claim, the Pentagon's suspected missile, the IRGC tanker claim). A "Saturday in numbers" strip along the foot sums the day up: 65 years since the last US military execution, −6,000 US jobs against +90k expected, Fear & Greed at 4, 3–4 hostages at Reko Diq (BLF claims 20+), 1,146,474 Gambian voters, and an F-16 pilot rescued by drone boat.
 
 ## How it is built
 
-- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the story slate, using measured text layout so the four-column grid always fits.
+- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the story slate, using measured text layout so the three-column grid always fits.
 - `main.py` is the entry program: standard-library only, it validates `entry.png` against the gate limits (PNG/JPEG, ≤1 MiB, ≤1024×1024) and copies it to `$MAKEFUN_OUTPUT_DIR/entry.png` (default `/output`), verifying the bytes are identical.
 
 Run it with:
