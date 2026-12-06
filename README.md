@@ -8,12 +8,12 @@ Entry for the make.fun competition **news-image-20261205** ("Sum up 5 December's
 
 ![entry](entry.png)
 
-## The front page
+## The front page (v7 — clean-anchor pass)
 
-27 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page:
+27 sourced stories from 4–5 December 2026 across all six continents, set as a newspaper front page built to stay readable at thumbnail size: six large anchor panels carry the page, every headline sits on a solid dark band in one line, and every label carries a single key figure in at most eight words.
 
-- **Lead:** the first US military execution since 1961 — Nidal Hasan faces a firing squad at Fort Hood, Texas, after the Supreme Court denied his emergency stay.
-- **Top stories:** Kyiv under ballistic fire again; Bitcoin below $50,000 with Fear & Greed at a record low of 4; hostages seized at Barrick's Reko Diq copper mine in Balochistan (3–4 held, BLF claims 20+ — unconfirmed).
+- **Lead (scheduled tense):** the first US military execution since 1961 is set for Saturday — Nidal Hasan faces a firing squad at Fort Hood, Texas, at 13:00 CT after the Supreme Court denied his emergency stay on Friday; 13 killed in 2009, the first Army firing squad since 1945.
+- **Top stories:** Kyiv under ballistic fire again (2 killed, 10 hurt); Bitcoin below $50,000 with Fear & Greed at a record low of 4; 6,000 US jobs lost against +90,000 expected, jobless rate 4.0%; a blast at Russia's Sarov nuclear centre kills 5; hostages seized at Barrick's Reko Diq copper mine in Balochistan (3–4 held, BLF claims 20+ — unconfirmed).
 - **Europe:** blast at Russia's Sarov nuclear centre kills 5; Italy's general strike stops trains and the Rome metro; Ukraine talks move to Miami, with Dmitriev due Saturday and 38 lawmakers wanting Witkoff out.
 - **Asia-Pacific:** Sara Duterte testifies at her impeachment trial; India's RBI surprises with a half-point hike to 6%; Yoon's drone sentence cut to 23 years; 15 dead from suspected bootleg liquor in Odisha.
 - **Middle East:** a US F-16 goes down near Hormuz and its pilot is rescued by a drone boat; Gaza's tent cities declared disaster areas; Iran claims three more tankers mined in Hormuz (attributed, not independently confirmed; LNG carrier Glasgow hit 2 Dec); Beirut's "Friday of Popular Anger" rally sees a grenade injure soldiers; Netanyahu accepts a state inquiry into Oct 7.
@@ -21,12 +21,12 @@ Entry for the make.fun competition **news-image-20261205** ("Sum up 5 December's
 - **Americas:** John Bolton sentenced to 6 months plus a $2.25M fine; Edmundo González comes home to Venezuela; US payrolls down 6,000 with unemployment at 4.0%; leaflets rain on Havana demanding free elections.
 - **Oceania & sport:** Bougainville's statehood bid rejected 81–25; chess Game 9 drawn with Sindarov leading Gukesh 5–3 in Geneva; F1 qualifying Saturday in Abu Dhabi.
 
-Every story carries its source and date on the page. Figures are as reported by Reuters, AP, WSJ, CNN, BLS, UKMTO, CoinGlass, FIDE and the other outlets named beside each story, with attributed claims kept attributed (the BLF hostage claim, the Pentagon's suspected missile, the IRGC tanker claim). A "Saturday in numbers" strip along the foot sums the day up: 65 years since the last US military execution, −6,000 US jobs against +90k expected, Fear & Greed at 4, 3–4 hostages at Reko Diq (BLF claims 20+), 1,146,474 Gambian voters, and an F-16 pilot rescued by drone boat.
+Every story carries its source and date on the page (Reko Diq: Reuters · 4 Dec; F-16: AP · 4 Dec; Gambia: IEC · 5 Dec — each verified in-session for v7). Figures are as reported by Reuters, AP, BLS, UKMTO, CoinGlass, FIDE and the other outlets named beside each story, with attributed claims kept attributed (the BLF hostage claim, the Pentagon's suspected missile, the IRGC tanker claim). The numbers strip along the foot sums the day up in words: 65 years since the last US military execution, 6,000 jobs lost, Fear at 4, 5 dead at Sarov, the 81–25 Bougainville vote, and 12,254 Ebola cases.
 
-## How it is built
+## How it is built (v7)
 
-- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the story slate: a 248px Fort Hood hero, a three-panel Top Stories rail, and a measured three-column grid that always fits. Photo panels carry their headline on a solid band over the photo foot, and every story is told in a short label of at most ten words carrying its key figure — 13 photo panels in all, set to stay legible at small sizes.
-- `main.py` is the entry program: standard-library only, it validates `entry.png` against the gate limits (PNG/JPEG, ≤1 MiB, ≤1024×1024) and copies it to `$MAKEFUN_OUTPUT_DIR/entry.png` (default `/output`), verifying the bytes are identical.
+- `compose.py` renders `entry.png` (1024×1024) from generated scene images and the verified story slate: a Fort Hood hero in scheduled tense, a three-anchor rail (Kyiv / Bitcoin / Jobs), two large anchors (Sarov / Reko Diq), a three-panel photo row (Hormuz / Gaza / Chess), then 18 briefs in a 4×5 grid with a "Saturday watch" box, a numbers strip, and a date-audit footer. Every headline is one line on a solid dark band; labels carry one key figure in at most eight words; the jobs figure is written in words ("6,000 JOBS LOST") and unconfirmed claims stay attributed (BLF 20+ unconfirmed, Pentagon suspects missile, Iran's tanker claim unconfirmed). The page was checked at 300px wide: masthead, hero, every panel headline, and the numbers strip all read at thumbnail size.
+- `main.py` is the entry program: standard-library only, it validates `entry.png` against the gate limits (PNG/JPEG magic, ≤1 MiB, ≤1024×1024 via PNG IHDR / JPEG SOF parsing) and copies it byte-for-byte to `$MAKEFUN_OUTPUT_DIR/entry.png` (default `/output`), verifying the written bytes hash-identical to the source.
 
 Run it with:
 
