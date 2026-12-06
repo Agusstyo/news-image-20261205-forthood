@@ -105,16 +105,17 @@ def photo_panel(img, draw, x, y, w, photo_h, band_h, headline, h_size,
 
 
 def brief_cell(draw, x, y, w, headline, label, source):
-    """Headline band, key-figure label, source tag beneath."""
+    """Three-line stack: headline band, label line, source tag on its
+    own line beneath the label (never sharing the label's line)."""
     size = fit_size(draw, headline, COND_B, 24, w - 18, 22)
     if text_w(draw, headline, font(COND_B, size)) > w - 10:
         print(f"WARN headline clipped: {headline}")
-    band_headline(draw, x, y, w, 26, headline, size)
+    band_headline(draw, x, y, w, 24, headline, size)
     lsize = fit_size(draw, label, COND_B, 19, w - 8, 17)
-    draw.text((x + 2, y + 29), label, font=font(COND_B, lsize), fill=INK)
-    sf = font(COND_R, 12)
+    draw.text((x + 2, y + 24), label, font=font(COND_B, lsize), fill=INK)
+    sf = font(COND_R, 13)
     sw = text_w(draw, source, sf)
-    draw.text((x + w - sw - 2, y + 45), source, font=sf, fill=GRAY)
+    draw.text((x + w - sw - 2, y + 50), source, font=sf, fill=GRAY)
 
 
 def main():
@@ -128,17 +129,17 @@ def main():
     tf = font(SERIF_B, 44)
     tw = text_w(d, title, tf)
     d.text(((W - tw) // 2, y), title, font=tf, fill=INK)
-    y += 50
+    y += 47
     date = "SATURDAY 5 DECEMBER 2026 · 27 STORIES · 6 CONTINENTS"
     df = font(SANS_B, 20)
     dw = text_w(d, date, df)
     d.text(((W - dw) // 2, y), date, font=df, fill=(60, 56, 50))
-    y += 24
+    y += 22
     d.rectangle([x0, y, x0 + CONTENT_W - 1, y + 3], fill=RULE)
-    y += 8
+    y += 6
 
     # ---- Hero: Fort Hood (scheduled tense) -----------------------------
-    hero_photo_h, hero_band_h = 126, 44
+    hero_photo_h, hero_band_h = 114, 44
     img.paste(load_scene("forthood.jpg", CONTENT_W, hero_photo_h, 0.30),
               (x0, y))
     band_headline(d, x0, y + hero_photo_h - hero_band_h, CONTENT_W,
@@ -147,12 +148,12 @@ def main():
     y += hero_photo_h + 3
     label_line(d, x0, y, CONTENT_W, "Stay denied Fri; squad set 13:00 CT",
                "AP · 5 Dec", 21)
-    y += 25
+    y += 24
     stat = "13 KILLED IN 2009 · FIRST IN 65 YEARS · FIRST FIRING SQUAD SINCE 1945"
     sf = font(COND_B, 21)
     sw = text_w(d, stat, sf)
     d.text(((W - sw) // 2, y), stat, font=sf, fill=HERO_BAND)
-    y += 24
+    y += 23
 
     # ---- Rail: 3 anchors -----------------------------------------------
     col3 = (CONTENT_W - 2 * GUT) // 3        # 322
@@ -165,9 +166,9 @@ def main():
          "BLS · 4 Dec", "jobs.jpg", 0.40),
     ]
     for i, (h, lab, src, sc, fy) in enumerate(rail):
-        photo_panel(img, d, x0 + i * (col3 + GUT), y, col3, 114, 31,
+        photo_panel(img, d, x0 + i * (col3 + GUT), y, col3, 105, 31,
                     h, 30, lab, src, sc, focus_y=fy)
-    y += 114 + 3 + 20 + 4 + 4
+    y += 105 + 3 + 20 + 4 + 4
 
     # ---- Large row: 2 anchors ------------------------------------------
     col2 = (CONTENT_W - GUT) // 2            # 490
@@ -178,9 +179,9 @@ def main():
          "Reuters · 4 Dec", "reko-diq.jpg", 0.50),
     ]
     for i, (h, lab, src, sc, fy) in enumerate(large):
-        photo_panel(img, d, x0 + i * (col2 + GUT), y, col2, 114, 31,
+        photo_panel(img, d, x0 + i * (col2 + GUT), y, col2, 105, 31,
                     h, 30, lab, src, sc, focus_y=fy)
-    y += 114 + 3 + 20 + 4 + 4
+    y += 105 + 3 + 20 + 4 + 4
 
     # ---- Photo row: 3 panels -------------------------------------------
     photos = [
@@ -194,9 +195,9 @@ def main():
          0.50),
     ]
     for i, (h, lab, src, sc, fy) in enumerate(photos):
-        photo_panel(img, d, x0 + i * (col3 + GUT), y, col3, 88, 29,
+        photo_panel(img, d, x0 + i * (col3 + GUT), y, col3, 78, 29,
                     h, 27, lab, src, sc, focus_y=fy, label_size=20)
-    y += 88 + 3 + 20 + 4 + 5
+    y += 78 + 3 + 20 + 4 + 5
 
     # ---- Briefs: 4 cols x 5 rows (18 briefs + Saturday watch box) ------
     col4 = (CONTENT_W - 3 * GUT) // 4        # 239
@@ -220,7 +221,7 @@ def main():
         ("BOUGAINVILLE BID LOST", "Parliament votes 81–25", "Reuters · 4 Dec"),
         ("F1 QUALIFYING TODAY", "Antonelli champion, 427 pts", "F1 · 5 Dec"),
     ]
-    row_h = 58
+    row_h = 68
     for i, (h, lab, src) in enumerate(briefs):
         cx = x0 + (i % 4) * (col4 + GUT)
         cy = y + (i // 4) * row_h
@@ -229,11 +230,11 @@ def main():
     wx = x0 + 2 * (col4 + GUT)
     wy = y + 4 * row_h
     ww = 2 * col4 + GUT
-    d.rectangle([wx, wy, wx + ww - 1, wy + 55], outline=RULE, width=2)
+    d.rectangle([wx, wy, wx + ww - 1, wy + 65], outline=RULE, width=2)
     wf = font(SANS_B, 19)
-    d.text((wx + 10, wy + 6), "SATURDAY WATCH", font=wf, fill=HERO_BAND)
+    d.text((wx + 10, wy + 9), "SATURDAY WATCH", font=wf, fill=HERO_BAND)
     wl = font(COND_R, 17)
-    d.text((wx + 10, wy + 30),
+    d.text((wx + 10, wy + 37),
            "13:00 CT Fort Hood · Dmitriev in Miami · F1 qualifying",
            font=wl, fill=INK)
     y += 5 * row_h + 3
@@ -245,7 +246,7 @@ def main():
     nf = font(COND_B, 21)
     nw = text_w(d, strip, nf)
     d.text(((W - nw) // 2, y + 5), strip, font=nf, fill=WHITE)
-    y += 35
+    y += 34
     foot = ("All stories dated 4–5 Dec 2026 · Sources beside each story · "
             "Europe · Asia · Africa · N. America · S. America · Oceania")
     ff = font(SANS_R, 14)
